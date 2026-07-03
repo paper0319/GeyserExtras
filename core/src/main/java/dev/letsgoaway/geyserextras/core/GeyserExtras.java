@@ -179,6 +179,8 @@ public class GeyserExtras implements EventRegistrar {
     public void onLoadPacks(SessionLoadResourcePacksEvent ev) {
         connections.remove(ev.connection().xuid());
         connections.put(ev.connection().xuid(), SERVER.createPlayer(ev.connection()));
+        SERVER.debug("Registered ExtrasPlayer for xuid " + ev.connection().xuid()
+                + " (total tracked: " + connections.size() + ")");
         PackCacheUtils.onPackLoadEvent(connections.get(ev.connection().xuid()), ev);
     }
 

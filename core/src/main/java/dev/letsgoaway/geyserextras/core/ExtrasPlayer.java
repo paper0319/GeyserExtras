@@ -245,27 +245,23 @@ public class ExtrasPlayer {
     }
 
     public void sendForm(BedrockForm form) {
-        if (IsAvailable.floodgate()) {
-            org.geysermc.floodgate.api.FloodgateApi.getInstance().getPlayer(javaUUID).sendForm(form.create(this).build());
-        } else {
-            session.sendForm(form.create(this).build());
-        }
+        sendRawForm(form.create(this).build());
     }
 
     public void sendForm(BedrockMenu form) {
-        if (IsAvailable.floodgate()) {
-            org.geysermc.floodgate.api.FloodgateApi.getInstance().getPlayer(javaUUID).sendForm(form.create(this));
-        } else {
-            session.sendForm(form.create(this));
-        }
+        sendRawForm(form.create(this));
     }
 
     public void sendForm(BedrockModal form) {
-        if (IsAvailable.floodgate()) {
-            org.geysermc.floodgate.api.FloodgateApi.getInstance().getPlayer(javaUUID).sendForm(form.create(this));
-        } else {
-            session.sendForm(form.create(this));
-        }
+        sendRawForm(form.create(this));
+    }
+
+    // Always send through Geyser itself: its form path re-sends forms rejected with
+    // USER_BUSY (e.g. arriving while the chat screen is open), which the Floodgate
+    // plugin-message path silently drops.
+    private void sendRawForm(org.geysermc.cumulus.form.Form form) {
+        SERVER.debug("Sending form via GeyserSession to " + bedrockXUID);
+        session.sendForm(form);
     }
 
     public void setTickingState(float tickrate) {
@@ -274,7 +270,7 @@ public class ExtrasPlayer {
 
     public void swingArm() {
         AnimatePacket animatePacket = new AnimatePacket();
-        animatePacket.setRuntimeEntityId(session.getPlayerEntity().getGeyserId());
+        animatePacket.setRuntimeEntityId(session.getPlayerEntity().geyserId());
         animatePacket.setAction(AnimatePacket.Action.SWING_ARM);
         session.sendUpstreamPacket(animatePacket);
     }
