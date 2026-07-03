@@ -256,12 +256,18 @@ public class ExtrasPlayer {
         sendRawForm(form.create(this));
     }
 
-    // Always send through Geyser itself: its form path re-sends forms rejected with
-    // USER_BUSY (e.g. arriving while the chat screen is open), which the Floodgate
-    // plugin-message path silently drops.
+    // When Floodgate is installed, GeyserExtras resolves the Cumulus form classes from
+    // Floodgate's jar (Velocity searches other plugins' class loaders), so forms must be
+    // sent through the Floodgate API — passing them to GeyserSession.sendForm raises a
+    // LinkageError because Geyser's loader has its own copy of those classes.
     private void sendRawForm(org.geysermc.cumulus.form.Form form) {
-        SERVER.debug("Sending form via GeyserSession to " + bedrockXUID);
-        session.sendForm(form);
+        if (IsAvailable.floodgate()) {
+            SERVER.debug("Sending form via FloodgateApi to " + javaUUID);
+            org.geysermc.floodgate.api.FloodgateApi.getInstance().getPlayer(javaUUID).sendForm(form);
+        } else {
+            SERVER.debug("Sending form via GeyserSession to " + bedrockXUID);
+            session.sendForm(form);
+        }
     }
 
     public void setTickingState(float tickrate) {
